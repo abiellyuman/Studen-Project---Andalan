@@ -1,0 +1,12 @@
+AE5004 | Proposed group contributions
+
+Student ID | Group member | Share | Proposed responsibility
+23625307 | Joeyhose Paskali Munson | 18% | Data source and cleaning checks
+23625310 | M. Reinald Enesta | 18% | Descriptive and diagnostic analysis
+23625313 | Abiell Yuman Atsal | 23% | Model validation and report integration
+23625316 | Ansharsyah Roesly | 23% | Policy evaluation and recommendations
+23625319 | Kevin Hersando | 18% | Reproduction checks and references
+
+These shares total 100% and describe planned work. Confirm each member's actual contribution before submission.
+
+OpenAI Codex selected the public dataset, wrote and ran the Python analysis, and drafted the report.
