@@ -1,5 +1,9 @@
 """Run from aviation/. All times are minutes relative to schedule unless specified."""
 import hashlib
+from sklearn.linear_model import LogisticRegression
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import StandardScaler
+from sklearn.metrics import roc_auc_score
 from pathlib import Path
 import numpy as np
 import pandas as pd
@@ -32,6 +36,16 @@ with threadpool_limits(limits=2):
     model.fit(X[train],d.late[train])
     d['risk'] = model.predict_proba(X)[:,1]
 
+# Identical predictors and split. Fit scaling only on the training period.
+logit = make_pipeline(StandardScaler(), LogisticRegression(C=1, max_iter=1000, tol=1e-8))
+with threadpool_limits(limits=2):
+    logit.fit(X[train], d.late[train])
+    d['logit'] = logit.predict_proba(X)[:, 1]
+assert logit[-1].n_iter_[0] < 1000
+pd.DataFrame(dict(mean=logit[0].mean_, scale=logit[0].scale_,
+                  coefficient=logit[-1].coef_[0]), index=X.columns).to_csv('coefficients.csv')
+print('Intercept', logit[-1].intercept_)
+
 # Select highest recall within a planning budget of 20 reviews per 100 flights.
 def evaluate(frame,pred):
     tn,fp,fn,tp = confusion_matrix(frame.late,pred,labels=[0,1]).ravel()
@@ -40,20 +54,20 @@ def evaluate(frame,pred):
 
 v = d[valid]
 rows=[]
-for col,grid in [('risk',np.arange(1,101)/100),('dep_delay',range(-10,61))]:
+for col,grid in [('logit',np.arange(1,101)/100),('risk',np.arange(1,101)/100),('dep_delay',range(-10,61))]:
     for t in grid:
         rows.append(dict(score=col,threshold=t,**evaluate(v,v[col]>=t)))
 grid=pd.DataFrame(rows)
 grid.to_csv('validation.csv',index=False)
 def select(col):
     return grid[(grid.score==col)&(grid.load<=.20)].sort_values(['recall','precision'],ascending=False).iloc[0].threshold
-rules={'Standard':('dep_delay',15),'Tuned':('dep_delay',select('dep_delay')),'Model':('risk',select('risk'))}
+rules={'Standard':('dep_delay',15),'Tuned':('dep_delay',select('dep_delay')),'Model':('risk',select('risk')),'Logistic':('logit',select('logit'))}
 print(rules)
 results=[]
 for period,mask in [('Train',train),('Validation',valid),('Test',test),('Oct',d.month==10),('Nov',d.month==11),('Dec',d.month==12)]:
     a=d[mask]
     for name,(col,t) in rules.items():
-        results.append(dict(period=period,rule=name,threshold=t,ap=average_precision_score(a.late,a[col]),**evaluate(a,a[col]>=t)))
+        results.append(dict(period=period,rule=name,threshold=t,auc=roc_auc_score(a.late,a[col]),ap=average_precision_score(a.late,a[col]),**evaluate(a,a[col]>=t)))
 scores=pd.DataFrame(results)
 scores.to_csv('scores.csv',index=False)
 print(scores.round(4).to_string(index=False))
@@ -62,8 +76,8 @@ a['date']=dates.loc[a.index]
 for name,(col,t) in rules.items():
     a[name]=(a[col]>=t).astype(int)
     a[name+'Hits']=a[name]*a.late
-a[['date','carrier','flight','origin','dest',*features[:-1],'arr_delay','late','risk',*rules]].to_csv('predictions.csv.gz',index=False,compression={'method':'gzip','mtime':0})
-daily=a.groupby('date')[['late','Model','ModelHits','Tuned','TunedHits']].sum()
+a[['date','carrier','flight','origin','dest',*features[:-1],'arr_delay','late','risk','logit',*rules]].to_csv('predictions.csv.gz',index=False,compression={'method':'gzip','mtime':0})
+daily=a.groupby('date')[['late','Model','ModelHits','Tuned','TunedHits','Logistic','LogisticHits']].sum()
 daily['n']=a.groupby('date').size()
 daily.to_csv('daily.csv')
 rng=np.random.default_rng(42)
@@ -79,3 +93,21 @@ print('standard days above budget', (a.groupby('date').Standard.mean()>.2).sum()
 print(s.groupby('band',observed=True).late.agg(['size','mean']))
 print('outliers', (s.arr_delay.abs()>180).sum())
 print('ranges',d[['distance','dep_delay','arr_delay']].agg(['min','max']))
+
+print('Boosting minus logistic recall CI',np.quantile((b[:,2]-b[:,6])/b[:,0],[.025,.975]))
+# Spearman associations on training data and grouped permutation on validation.
+# Shuffle all airport indicators together to preserve valid airport assignments.
+diagnostics = []
+rng = np.random.default_rng(42)
+with threadpool_limits(limits=2):
+    for name in features:
+        cols = [k for k in X if k.startswith(name)]
+        losses = []
+        for _ in range(5):
+            shuffled = X.loc[valid].copy()
+            shuffled[cols] = rng.permutation(shuffled[cols].to_numpy())
+            score = model.predict_proba(shuffled)[:,1]
+            losses.append(average_precision_score(v.late,v.risk) - average_precision_score(v.late,score))
+        rho = np.nan if name == 'origin' else s[name].corr(s.late,method='spearman')
+        diagnostics.append(dict(feature=name,rho=rho,mean_ap_drop=np.mean(losses),sd=np.std(losses,ddof=1)))
+pd.DataFrame(diagnostics).to_csv('diagnostics.csv',index=False)

@@ -26,5 +26,8 @@ analyze.py verifies the compressed SHA-256 before reading. Dates are scheduled d
 - scores.csv contains counts and metrics for every split and test month. Train rows are in-sample. AP means average precision. Load means fraction flagged.
 - predictions.csv.gz contains one row per test flight with model score and binary policy flags. Use date, carrier, flight and origin for inspection. Flight identifiers and actual arrival information are excluded from features.
 - daily.csv aggregates test flights, alerts and correct flags (Hits) for the paired day bootstrap. Seed 42 is used throughout.
-- Arrival-review.docx is the editable source. Keep the emblem and the two figures in order. Update the text and tables manually if results or contributions change.
-- report.py refreshes both figures in a temporary copy and exports Arrival-review.pdf. Install LibreOffice (soffice on PATH) for PDF export. You can also export directly from Word.
+- Arrival-review.docx is the editable source. Keep the emblem and the four figures in order. Update the text and tables manually if results or contributions change.
+- report.py refreshes all four figures in a temporary copy and exports Arrival-review.pdf. Install LibreOffice (soffice on PATH) for PDF export. Run `python report.py --update-word` to update the figures in the editable document as well.
+- Model means histogram gradient boosting (risk). Logistic means L2 logistic regression (logit stores class 1 probability). Standard and Tuned are the 15-minute and validation-selected departure rules. AUC uses the continuous score for each method.
+- coefficients.csv gives training means, scales and standardized logistic coefficients. The script prints the intercept. diagnostics.csv gives training Spearman correlations and validation average precision losses from five permutations in fractional units.
+- The logistic comparison was added after the original test evaluation. Check it on a new period before operational use.
