@@ -1,6 +1,6 @@
 # Arrival review at gate departure
 
-Read Arrival-review.pdf. Confirm the proposed assignments in contributions.txt against completed work and regenerate the report. Obtain instructor approval for five members because the brief allows two or three. Check the course AI policy and independently review the findings.
+Read Arrival-review.pdf. Confirm the proposed assignments in contributions.txt and the Word report against completed work and regenerate the report. Obtain instructor approval for five members because the brief allows two or three. Check the course AI policy and independently review the findings.
 
 ## Reproduce offline with installed dependencies
 
@@ -26,4 +26,5 @@ analyze.py verifies the compressed SHA-256 before reading. Dates are scheduled d
 - scores.csv contains counts and metrics for every split and test month. Train rows are in-sample. AP means average precision. Load means fraction flagged.
 - predictions.csv.gz contains one row per test flight with model score and binary policy flags. Use date, carrier, flight and origin for inspection. Flight identifiers and actual arrival information are excluded from features.
 - daily.csv aggregates test flights, alerts and correct flags (Hits) for the paired day bootstrap. Seed 42 is used throughout.
-- report.py typesets this specific study. Narrative and selected tables are fixed to these results. Update them manually if the data or methods change. No model is approved for live decisions.
+- Arrival-review.docx is the editable source. Keep the emblem and the two figures in order. Update the text and tables manually if results or contributions change.
+- report.py refreshes both figures in a temporary copy and exports Arrival-review.pdf. Install LibreOffice (soffice on PATH) for PDF export. You can also export directly from Word.
