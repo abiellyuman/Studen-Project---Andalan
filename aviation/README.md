@@ -1,12 +1,13 @@
 # Arrival review at gate departure
 
-Read Arrival-review.pdf. Confirm the proposed assignments in contributions.txt and the Word report against completed work and regenerate the report. Obtain instructor approval for five members because the brief allows two or three. Check the course AI policy and independently review the findings.
+Read Arrival-review.pdf for the technical report, contributions.txt for the role allocation and DATA_DICTIONARY.md for definitions and units. The archive contains both source data and computed results.
 
 ## Reproduce offline with installed dependencies
 
 From this directory, using Python 3.12 and the versions in requirements.txt, run
 
     python analyze.py
+    python capacity.py
     python report.py
 
 For a fresh environment first run `python -m pip install -r requirements.txt`. Limit OpenMP threads to two on shared machines. No notebook, network or API key is needed for the analysis. Set MPLCONFIGDIR and XDG_CACHE_HOME to writable temporary directories if needed.
@@ -18,7 +19,7 @@ US Bureau of Transportation Statistics via [nycflights13](https://github.com/tid
     curl -fsSL https://raw.githubusercontent.com/byuidatascience/data4python4ds/master/data-raw/flights/flights.csv -o /tmp/nyc2013.csv
     gzip -dc flights.csv.gz | cmp - /tmp/nyc2013.csv
 
-analyze.py verifies the compressed SHA-256 before reading. Dates are scheduled departure dates. Delays are signed minutes. See page 2 for the analytical data dictionary. Late means arrival delay >= 15 minutes. The review allowance is hypothetical.
+analyze.py verifies the compressed SHA-256 before reading. Dates are scheduled departure dates. Delays are signed minutes. See DATA_DICTIONARY.md for all fields. Late means arrival delay >= 15 minutes. The review allowance is hypothetical.
 
 ## Outputs
 
@@ -31,3 +32,4 @@ analyze.py verifies the compressed SHA-256 before reading. Dates are scheduled d
 - Model means histogram gradient boosting (risk). Logistic means L2 logistic regression (logit stores class 1 probability). Standard and Tuned are the 15-minute and validation-selected departure rules. AUC uses the continuous score for each method.
 - coefficients.csv gives training means, scales and standardized logistic coefficients. The script prints the intercept. diagnostics.csv gives training Spearman correlations and validation average precision losses from five permutations in fractional units.
 - The logistic comparison was added after the original test evaluation. Check it on a new period before operational use.
+- capacity.py verifies policy flags and confusion counts and writes capacity.csv for the monthly and quarterly staffing comparisons in Section 6.
