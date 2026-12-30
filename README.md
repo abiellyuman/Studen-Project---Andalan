@@ -1,9 +1,7 @@
-# Studen-Project---Andalan
+# AE5004 · Student Project · Group 3
 
-## AE5004 Group 3 — Prediction of Flight Arrival Delay at Gate Departure
+Prediction of flight arrival delay at gate departure using 2013 New York flight records.
 
-[Open the notebook in Google Colab](https://colab.research.google.com/github/abiellyuman/Studen-Project---Andalan/blob/main/AE5004.ipynb) · [Download the submission ZIP](https://github.com/abiellyuman/Studen-Project---Andalan/raw/refs/heads/main/G3-Colab.zip)
+[Final submission (ZIP)](https://github.com/abiellyuman/Studen-Project---Andalan/raw/refs/heads/main/AE5004%20-%20Student%20Project%20-%20G3.zip) · [Google Colab](https://colab.research.google.com/github/abiellyuman/Studen-Project---Andalan/blob/main/AE5004.ipynb)
 
-Select **Runtime → Run all** in a fresh CPU session. The notebook retrieves the original flight data and Word report from a fixed GitHub revision. If prompted, upload G3-Colab.zip. The last cell downloads the regenerated results.
-
-The submission archive contains Report (PDF and Word), Data (source, dictionary, tables and figures) and Code (one notebook identical to AE5004.ipynb). Earlier ZIP files and the aviation directory are previous versions.
+The archive contains the technical report, data and a single English notebook. The standalone notebook is identical to the copy in the archive.
